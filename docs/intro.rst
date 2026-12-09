@@ -69,13 +69,18 @@ Studio one:
 
 .. math::
 
-    MI = \max \left [ 0, 100\dfrac{171 - 5.2\ln V - 0.23 G - 16.2 \ln L + 50 \sin(\sqrt{2.4 C}))}{171} \right ]
+    MI = \min \left(100, \max \left(0,
+         \frac{100}{171} \left(171 - 5.2\ln V - 0.23 G - 16.2\ln L
+         + 50\sin\left(\sqrt{2.46 C}\right)\right)
+       \right)\right)
 
 Where:
     * ``V`` is the Halstead Volume (see below);
     * ``G`` is the total Cyclomatic Complexity;
-    * ``L`` is the number of Source Lines of Code (SLOC);
-    * ``C`` is the percent of comment lines (important: converted to radians).
+    * ``L`` is the number of logical lines of code (LLOC);
+    * ``C`` is the comment percentage relative to SLOC, converted to radians.
+
+If the Halstead volume or the logical line count is zero, Radon returns 100.
 
 .. note:: Maintainability Index is still a very experimental metric, and
    should not be taken into account as seriously as the other metrics.
