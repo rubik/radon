@@ -1,3 +1,4 @@
+import ast
 import sys
 import textwrap
 
@@ -752,3 +753,26 @@ def test_visitor_containers(values, expected):
     assert obj.letter == expected_letter
     assert obj.fullname == expected_name
     assert str(obj) == expected_str
+
+
+@pytest.mark.parametrize(
+    'definition', ['def', 'async def'] if sys.version_info[:2] >= (3, 5) else ['def']
+)
+@pytest.mark.parametrize('no_assert', [True, False])
+def test_assert_reports_function_endline(definition, no_assert):
+    source = '{} f(x):\n    assert x\n'.format(definition)
+    result, = ComplexityVisitor.from_code(source, no_assert=no_assert).functions
+    assert result.endline == 2
+    assert result.complexity == (1 if no_assert else 2)
+
+
+@pytest.mark.parametrize('no_assert', [True, False])
+def test_assert_without_source_location(no_assert):
+    tree = ast.parse('def f(x):\n    pass\n')
+    assertion = ast.Assert(test=ast.Name(id='x', ctx=ast.Load()), msg=None)
+    tree.body[0].body.append(assertion)
+
+    result, = ComplexityVisitor.from_ast(tree, no_assert=no_assert).functions
+
+    assert result.endline == 1
+    assert result.complexity == (1 if no_assert else 2)

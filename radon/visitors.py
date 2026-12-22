@@ -257,6 +257,11 @@ class ComplexityVisitor(CodeVisitor):
         '''When visiting `assert` statements, the complexity is increased only
         if the `no_assert` attribute is `False`.
         '''
+        line = getattr(node, 'end_lineno', None) or getattr(
+            node, 'lineno', None
+        )
+        if line is not None:
+            self.max_line = line
         self.complexity += not self.no_assert
 
     def visit_AsyncFunctionDef(self, node):
